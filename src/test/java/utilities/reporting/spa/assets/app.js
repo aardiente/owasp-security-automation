@@ -34,7 +34,7 @@ const node = (tag, className = "", text = "") => {
  *
  * @param {HTMLElement} parent the DOM element receiving the new children
  * @param {HTMLElement[]} children child elements appended in order
- * @returns {HTMLElement} the computed result
+ * @returns {HTMLElement} The parent element after the children are added.
  */
 const add = (parent, ...children) => {
   children.forEach(child => parent.append(child));
@@ -45,6 +45,7 @@ const add = (parent, ...children) => {
  * Removes all child nodes from the provided element.
  *
  * @param {HTMLElement} element the DOM element to modify
+ * @returns {void} Does not return a value.
  */
 const clear = element => element.replaceChildren();
 /**
@@ -52,7 +53,7 @@ const clear = element => element.replaceChildren();
  *
  * @param {Object[]} items the data collection to count
  * @param {string} key the property name used for matching
- * @param {any} value the value to compare or render
+ * @param {any} value The value to count in the selected property.
  * @returns {number} the number of matching items
  */
 const countBy = (items, key, value) => items.filter(item => item[key] === value).length;
@@ -60,8 +61,8 @@ const severityOrder = { High: 0, Medium: 1, Low: 2, Informational: 3 };
 /**
  * Coerces a value to a lower-case string for case-insensitive matching.
  *
- * @param {any} value the value to compare or render
- * @returns {string} the computed result
+ * @param {any} value The value to convert to lowercase text.
+ * @returns {string} The input converted to lowercase text.
  */
 const lower = value => String(value ?? "").toLowerCase();
 
@@ -130,7 +131,7 @@ async function request(url) {
 /**
  * Sets up target selection, navigation, finding filters, and refresh actions before loading the first assessment.
  *
- * @returns {Promise<void>} the computed result
+ * @returns {Promise<void>} A promise that finishes when dashboard setup is complete.
  */
 async function initialize() {
   try {
@@ -211,7 +212,7 @@ async function initialize() {
  *
  * @param {string} targetId the configured application identifier ({@code juiceshop} or {@code dvwa})
  * @param {boolean} preserveMode whether to preserve active/passive selection during refresh
- * @returns {Promise<void>} the computed result
+ * @returns {Promise<void>} A promise that finishes when the selected assessment is loaded.
  */
 async function loadAssessment(targetId, preserveMode = true) {
   byId("loading").hidden = false;
@@ -247,6 +248,7 @@ async function loadAssessment(targetId, preserveMode = true) {
  * Switches between saved passive and active results for the same application without running a scan.
  *
  * @param {"active"|"passive"} mode the saved scan mode to display, never a command to start scanning
+ * @returns {void} Does not return a value.
  */
 function switchScan(mode) {
   if (!state.reports || !["passive", "active"].includes(mode)) return;
@@ -261,6 +263,7 @@ function switchScan(mode) {
 
 /**
  * Updates headings, the active/passive back control, report status, and all dashboard views.
+ * @returns {void} Does not return a value.
  */
 function renderAssessment() {
   state.data = state.reports[state.mode];
@@ -314,6 +317,7 @@ function renderAssessment() {
  * Displays a user-readable SPA loading or display error.
  *
  * @param {Error|string} error the error whose message should be shown to the user
+ * @returns {void} Does not return a value.
  */
 function showError(error) {
   byId("error").hidden = false;
@@ -325,6 +329,7 @@ function showError(error) {
  * Selects one of the overview, findings, outside the assessment scope, tests, or evidence views.
  *
  * @param {string} view the target dashboard panel
+ * @returns {void} Does not return a value.
  */
 function showView(view) {
   state.view = view;
@@ -351,9 +356,9 @@ function showView(view) {
 /**
  * Builds a styled label describing severity, status, or review.
  *
- * @param {any} value the value to compare or render
+ * @param {any} value The text or value shown inside the badge.
  * @param {string} kind the style key for the badge
- * @returns {HTMLSpanElement} the computed result
+ * @returns {HTMLSpanElement} The badge element showing the supplied value.
  */
 function badge(value, kind = value) {
   return node("span",
@@ -364,10 +369,10 @@ function badge(value, kind = value) {
  * Creates a summary card for a count or report status.
  *
  * @param {string} label the visible UI label
- * @param {any} value the value to compare or render
+ * @param {any} value The count or status shown in the card.
  * @param {string} caption secondary explanatory text
  * @param {string} accent the CSS accent color
- * @returns {HTMLDivElement} the computed result
+ * @returns {HTMLDivElement} The completed summary card element.
  */
 function summaryMetric(label, value, caption, accent) {
   const element = node("div", "metric");
@@ -446,6 +451,7 @@ function groupFindings(findings) {
 
 /**
  * Displays severity metrics, review counts, top findings, and the active-scan navigation tile.
+ * @returns {void} Does not return a value.
  */
 function renderOverview() {
   const all = state.data.scan.findings;
@@ -579,6 +585,7 @@ function renderOverview() {
  * Opens the findings view and expands the selected priority alert.
  *
  * @param {Object} finding the report finding selected for inspection
+ * @returns {void} Does not return a value.
  */
 function openPriorityFinding(finding) {
   byId("finding-search").value = "";
@@ -605,8 +612,8 @@ function openPriorityFinding(finding) {
  * Creates a labeled detail field for an observed request or test result.
  *
  * @param {string} label the visible UI label
- * @param {any} value the value to compare or render
- * @returns {HTMLDivElement} the computed result
+ * @param {any} value The value displayed beside the label.
+ * @returns {HTMLDivElement} The detail block containing the label and value.
  */
 function field(label, value) {
   const block = node("div", "detail-block");
@@ -624,7 +631,7 @@ function field(label, value) {
  * @param {string} title the heading text
  * @param {string} content the text displayed in the section
  * @param {boolean} pre whether the content should preserve whitespace
- * @returns {HTMLElement} the computed result
+ * @returns {HTMLElement} The section containing the heading and text.
  */
 function textSection(title, content, pre = false) {
   const section = node("section", "description-block");
@@ -645,7 +652,7 @@ function textSection(title, content, pre = false) {
  *
  * @param {Object} group the grouped ZAP alert
  * @param {Object} observation the individual request observation
- * @returns {HTMLElement} the computed result
+ * @returns {HTMLElement} The section explaining the scanner-reported observation.
  */
 function detectionContext(group, observation) {
   const section = node("section", "description-block");
@@ -682,7 +689,7 @@ function detectionContext(group, observation) {
  * Builds an expandable finding card with severity, request instances, and remediation.
  *
  * @param {Object} group the grouped ZAP alert
- * @returns {HTMLDetailsElement} the computed result
+ * @returns {HTMLDetailsElement} The expandable finding card.
  */
 function makeFinding(group) {
   const card = node("details", "result-card");
@@ -761,6 +768,7 @@ function makeFinding(group) {
 
 /**
  * Filters and displays the saved ZAP findings for the selected scan mode.
+ * @returns {void} Does not return a value.
  */
 function renderFindings() {
   if (!state.data) return;
@@ -795,6 +803,7 @@ function renderFindings() {
 
 /**
  * Displays outside the assessment scope ZAP observations separately from within the assessment scope security findings. The original scan JSON and reporting classification are never modified.
+ * @returns {void} Does not return a value.
  */
 function renderOutOfScope() {
   if (!state.data) return;
@@ -821,6 +830,7 @@ function renderOutOfScope() {
 
 /**
  * Filters saved TestNG executions by class, method, status, and security level. Displays class tiles or the selected class detail, using level cards for DVWA and ordinary execution rows for other targets.
+ * @returns {void} Does not return a value.
  */
 function renderTests() {
   if (!state.data) return;
@@ -1055,7 +1065,7 @@ function makeTestExecution(test, ordinal) {
  *
  * @param {string} src the screenshot URL from the local API
  * @param {string} label the visible UI label
- * @returns {HTMLAnchorElement} the computed result
+ * @returns {HTMLAnchorElement} A link containing the screenshot preview.
  */
 function imageLink(src, label) {
   const anchor = node("a", "screenshot");
@@ -1074,6 +1084,7 @@ function imageLink(src, label) {
 
 /**
  * Builds the evidence gallery from saved screenshot references.
+ * @returns {void} Does not return a value.
  */
 function renderEvidence() {
   if (!state.data) return;

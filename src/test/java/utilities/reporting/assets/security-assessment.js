@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /**
  * Applies the currently selected filter and updates the static HTML assessment findings list.
+ * @returns {void} Does not return a value.
  */
     function updateFindings() {
         const query = search.value.trim().toLowerCase();

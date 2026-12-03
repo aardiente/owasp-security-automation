@@ -18,6 +18,8 @@ public abstract class JuiceShopBaseTest extends ProxiedBrowserTest {
 
     /**
      * Returns the configured ZAP passive report name; standalone scans may override it.
+     *
+     * @return The configured passive scan report filename.
      */
     protected String zapReportName() { return AppConfig.zapPassiveReportName(); }
 

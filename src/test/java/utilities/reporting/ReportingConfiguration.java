@@ -203,11 +203,16 @@ public final class ReportingConfiguration {
 
     /**
      * Reads target details once through a common schema, in configured order.
+     *
+     * @return The configured application targets in their defined order.
      */
     List<ReportingTarget> targets() { return targets; }
 
     /**
      * Validates and loads all configured targets in declaration order.
+     *
+     * @return An unmodifiable list of validated application targets.
+     * @throws IOException If a required target setting is missing or invalid.
      */
     private List<ReportingTarget> loadTargets() throws IOException {
         List<ReportingTarget> targets = new ArrayList<>();
@@ -229,6 +234,11 @@ public final class ReportingConfiguration {
 
     /**
      * Reads and validates the evidence policy for a target.
+     *
+     * @param prefix The settings prefix for the target.
+     * @param id The unique identifier for the target.
+     * @return The screenshot folder, naming mode and cleanup settings.
+     * @throws IOException If the screenshot settings are invalid.
      */
     private EvidencePolicy evidencePolicy(String prefix, String id) throws IOException {
         String mode = optional(prefix + "screenshotNaming", "timestamp");
@@ -245,6 +255,10 @@ public final class ReportingConfiguration {
 
     /**
      * Finds evidence settings by configured test package; most specific prefix wins.
+     *
+     * @param testClass The Java class whose screenshots need a policy.
+     * @return The matching screenshot policy, or the default policy if no target matches.
+     * @throws IOException Declared for I/O errors; matching uses the already-loaded settings.
      */
     public EvidencePolicy evidencePolicyFor(Class<?> testClass) throws IOException {
         String name = testClass.getName();
@@ -257,6 +271,10 @@ public final class ReportingConfiguration {
 
     /**
      * Validates an optional filename if one is provided.
+     *
+     * @param key The name of the optional filename setting.
+     * @return The validated filename, or an empty string if it is not configured.
+     * @throws IOException If the configured filename is invalid.
      */
     private String optionalFile(String key) throws IOException {
         String value = optional(key, "");
@@ -265,6 +283,10 @@ public final class ReportingConfiguration {
 
     /**
      * Finds a configured asset path relative to the working directory.
+     *
+     * @param key The name of the path setting.
+     * @return The resolved path for the requested setting.
+     * @throws IOException If the required path setting is missing or blank.
      */
     Path path(String key) throws IOException {
         return resolve(Path.of("").toAbsolutePath().normalize(), required(key));

@@ -26,6 +26,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
@@ -51,6 +52,8 @@ public class ScreenshotManager {
 
     /**
      * Uses the same screenshot folder and target details as both report readers.
+     *
+     * @return The shared settings used to locate and organize screenshots.
      */
     private static ReportingConfiguration reportingConfig() {
         try {
@@ -348,6 +351,79 @@ public class ScreenshotManager {
                 try {
                     Files.deleteIfExists(preview);
                 } catch (IOException ignored) {}
+            }
+        }
+    }
+
+    /**
+     * Shows a readable summary of an HTTP response instead of its raw HTML.
+     * Uses the existing screenshot and presentation settings.
+     *
+     * @param driver The browser used to display and capture the summary.
+     * @param response The HTTP response associated with the evidence.
+     * @param heading The title shown above the summary.
+     * @param details The ordered labels and observed values to display.
+     */
+    public static void captureResponseSummary(WebDriver driver, HttpResponse<String> response,
+                                              String heading, Map<String, String> details) {
+        StringBuilder rows = new StringBuilder();
+        for (Map.Entry<String, String> detail : details.entrySet()) {
+            rows.append("<tr><th scope=\"row\">").append(escape(detail.getKey()))
+                    .append("</th><td>").append(escape(detail.getValue())).append("</td></tr>");
+        }
+
+        String html = """
+                <!DOCTYPE html>
+                <html lang="en">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1">
+                    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+                    <title>Test response summary</title>
+                    <style>
+                        * { box-sizing: border-box; }
+                        body { margin: 0; padding: 24px; background: #111827; color: #f1f5f9;
+                               font: 16px/1.45 system-ui, sans-serif; }
+                        main { max-width: 920px; margin: 0 auto; }
+                        .eyebrow { color: #93c5fd; font-size: 13px; font-weight: 700;
+                                   letter-spacing: .08em; text-transform: uppercase; margin: 0 0 6px; }
+                        h1 { font-size: clamp(22px, 3vw, 32px); margin: 0 0 4px; }
+                        .meta { color: #cbd5e1; margin: 0 0 16px; overflow-wrap: anywhere; }
+                        table { border-collapse: collapse; width: 100%%; background: #1e293b;
+                                border: 1px solid #475569; }
+                        th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid #334155;
+                                 vertical-align: top; overflow-wrap: anywhere; }
+                        th { width: 35%%; color: #cbd5e1; font-size: 14px; font-weight: 500; }
+                        td { font-weight: 600; }
+                        tr:first-child td { color: #93c5fd; font-size: 18px; }
+                        tr:last-child th, tr:last-child td { border-bottom: 0; }
+                        footer { color: #94a3b8; font-size: 13px; margin: 12px 0 0; }
+                    </style>
+                </head>
+                <body><main>
+                    <p class="eyebrow">HTTP response evidence</p>
+                    <h1>%s</h1>
+                    <p class="meta">HTTP %d &nbsp;|&nbsp; %s</p>
+                    <table><tbody>%s</tbody></table>
+                    <footer>Summary of the observed response; not a screenshot of the original application page.
+                    Returned record values are not displayed.</footer>
+                </main></body>
+                </html>
+                """.formatted(escape(heading), response.statusCode(),
+                        escape(response.request().uri().getPath()), rows.toString());
+
+        Path preview = null;
+        try {
+            preview = Files.createTempFile("http-response-summary-", ".html");
+            Files.writeString(preview, html, StandardCharsets.UTF_8);
+            driver.get(preview.toUri().toString());
+            capture(driver);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to create HTTP response summary.", e);
+        } finally {
+            if (preview != null) {
+                try { Files.deleteIfExists(preview); }
+                catch (IOException ignored) {}
             }
         }
     }

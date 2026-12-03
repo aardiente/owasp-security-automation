@@ -79,6 +79,9 @@ public class DvwaXssStored extends BaseDvwaTest {
 
     /**
      * A successfully executed, persisted event handler is a confirmed finding and fails the test.
+     *
+     * @param level The DVWA security level to evaluate.
+     * @param probe The test case loaded from the spreadsheet.
      */
     @Test(dataProvider = "storedXssPayloads")
     public void storedXssIsBlocked(SecurityPage.SecurityLevel level, XssCase probe) {

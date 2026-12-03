@@ -55,6 +55,11 @@ public class XssStoredPage extends BasePage {
 
     /**
      * Submits a spreadsheet-based, self-marking probe with a unique plain-text identifier.
+     *
+     * @param markerId The unique identifier for this test case.
+     * @param field The guestbook field being tested.
+     * @param payloadTemplate The test input template from the spreadsheet.
+     * @param baseUrl The address of the local practice application.
      */
     public void submitMarkerProbe(String markerId, ProbeField field, String payloadTemplate, String baseUrl) {
         validateMarker(markerId);
@@ -86,6 +91,10 @@ public class XssStoredPage extends BasePage {
 
     /**
      * Routes a Name-field probe through ZAP with the current authenticated browser session.
+     *
+     * @param baseUrl The address of the local practice application.
+     * @param payload The input for the current local security test.
+     * @param markerId The unique identifier for this test case.
      */
     private void submitNameProbe(String baseUrl, String payload, String markerId) {
         String cookieHeader = driver.manage().getCookies().stream()
@@ -129,11 +138,17 @@ public class XssStoredPage extends BasePage {
 
     /**
      * Reloads to distinguish stored execution from the immediate submission response.
+     *
+     * @param baseUrl The address of the local practice application.
      */
     public void reloadStoredEntries(String baseUrl) { open(baseUrl); }
 
     /**
      * Locates the exact guestbook entry by its plain-text identifier, not by old probes.
+     *
+     * @param markerId The unique identifier for this test case.
+     * @param field The guestbook field being tested.
+     * @return A browser locator for the current test entry.
      */
     private By entryLocator(String markerId, ProbeField field) {
         validateMarker(markerId);
@@ -160,6 +175,10 @@ public class XssStoredPage extends BasePage {
 
     /**
      * Checks the current probe's DOM execution signal instead of matching earlier entries.
+     *
+     * @param markerId The unique identifier for this test case.
+     * @param field The guestbook field being tested.
+     * @return True if the current test detects execution; otherwise false.
      */
     public boolean didStoredProbeExecute(String markerId, ProbeField field) {
         By locator = entryLocator(markerId, field);
@@ -177,6 +196,9 @@ public class XssStoredPage extends BasePage {
 
     /**
      * Scrolls the browser to the current test's entry before ScreenshotManager captures it.
+     *
+     * @param markerId The unique identifier for this test case.
+     * @param field The guestbook field being tested.
      */
     public void focusStoredEntry(String markerId, ProbeField field) {
         WebElement entry = wait.until(ExpectedConditions.presenceOfElementLocated(entryLocator(markerId, field)));

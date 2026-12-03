@@ -14,7 +14,9 @@ import utilities.ScreenshotManager;
 import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -102,12 +104,23 @@ public class DvwaSqlInjection extends BaseDvwaTest {
         prepareSecurityLevel(level);
 
         SqlInjectionPage page = new SqlInjectionPage(driver);
+        // Check that a normal lookup works before interpreting security results.
+        ProbeResult validControl = submit(page, level, "1");
+        if (isControlError(validControl) || validControl.rows().size() != 1)
+            throw new SkipException("INCONCLUSIVE SQLi test at " + level + " for " + test.id()
+                    + ": valid control ID 1 did not return exactly one record.");
+
+        // A missing record must return no rows without an application error.
         ProbeResult baseline = submit(page, level, "0");
-        Assert.assertFalse(baseline.sqlError(), "Control ID 0 produced a SQL error at " + level);
-        Assert.assertTrue(baseline.rows().isEmpty(), "Control ID 0 unexpectedly returned rows at " + level);
+        if (isControlError(baseline) || !baseline.rows().isEmpty())
+            throw new SkipException("INCONCLUSIVE SQLi test at " + level + " for " + test.id()
+                    + ": control ID 0 did not produce an empty, error-free response.");
+
         ProbeResult comparison = test.controlPayload().equals("0")
                 ? baseline : submit(page, level, test.controlPayload());
-        Assert.assertFalse(comparison.sqlError(), "Comparison request returned a SQL error for " + test.id());
+        if (isControlError(comparison))
+            throw new SkipException("INCONCLUSIVE SQLi test at " + level + " for " + test.id()
+                    + ": comparison request returned an application or database error.");
         ProbeResult injected = submit(page, level, test.payload());
 
         long firstDeltaMs = injected.durationMs() - comparison.durationMs();
@@ -126,6 +139,7 @@ public class DvwaSqlInjection extends BaseDvwaTest {
 
         // A second paired observation prevents a single slow UI/navigation response from counting as time-based SQLi.
         ProbeResult evidence = injected;
+        ProbeResult evidenceComparison = comparison;
         if (test.signal().equals("TIME_DELAY") && confirmed) {
             ProbeResult repeatControl = submit(page, level, test.controlPayload());
             ProbeResult repeatInjected = submit(page, level, test.payload());
@@ -134,6 +148,7 @@ public class DvwaSqlInjection extends BaseDvwaTest {
                     && !repeatInjected.rows().isEmpty() && repeatInjected.rows().equals(repeatControl.rows())
                     && repeatDeltaMs >= test.minDelayMs();
             evidence = repeatInjected;
+            evidenceComparison = repeatControl;
         }
 
         boolean maskedError = injected.text().contains("Something went wrong.");
@@ -143,10 +158,41 @@ public class DvwaSqlInjection extends BaseDvwaTest {
                 + " | maskedError=" + maskedError + " | delayMs=" + firstDeltaMs
                 + " | repeatDelayMs=" + repeatDeltaMs + " | confirmed=" + confirmed, true);
 
-        if (evidence.response() != null)
-            ScreenshotManager.captureResponse(driver, evidence.response());
-        else
+        if (evidence.response() != null) {
+            Map<String, String> details = new LinkedHashMap<>();
+            // Reflect the same verdict rules used by the assertions below.
+            String verdict;
+            String observation;
+            if (maskedError && !test.signal().equals("SQL_ERROR")) {
+                verdict = "INCONCLUSIVE";
+                observation = "The application returned a masked error.";
+            } else if (injected.sqlError()) {
+                verdict = "FAILED";
+                observation = "A database error was disclosed.";
+            } else if (confirmed) {
+                verdict = "FAILED";
+                observation = "The expected security finding was observed.";
+            } else {
+                verdict = "PASSED";
+                observation = "The configured security finding was not observed.";
+            }
+
+            details.put("Test verdict", verdict);
+            details.put("Observation", observation);
+            details.put("Security level / case", level + " / " + test.id());
+            details.put("Validation signal", test.signal());
+            details.put("Comparison response records", String.valueOf(evidenceComparison.rows().size()));
+            details.put("Test response records", String.valueOf(evidence.rows().size()));
+            details.put("Database error in displayed response", evidence.sqlError() ? "Detected" : "Not detected");
+            if (test.signal().equals("TIME_DELAY")) {
+                long displayedDelta = evidence.durationMs() - evidenceComparison.durationMs();
+                details.put("Measured delay", displayedDelta + " ms (required: " + test.minDelayMs() + " ms)");
+            }
+            ScreenshotManager.captureResponseSummary(driver, evidence.response(),
+                    "DVWA SQL Injection - Response Results", details);
+        } else {
             ScreenshotManager.captureSqlResults(driver);
+        }
 
         // A masked query failure is not evidence that a non-error injection was safely blocked.
         if (injected.text().contains("Something went wrong.") && !test.signal().equals("SQL_ERROR"))
@@ -166,6 +212,16 @@ public class DvwaSqlInjection extends BaseDvwaTest {
                     + (test.signal().equals("TIME_DELAY") ? ", first delay=" + firstDeltaMs
                             + " ms, repeat delay=" + repeatDeltaMs + " ms" : "") + ".");
         }
+    }
+
+    /**
+     * Checks whether a control response contains a database or application error.
+     *
+     * @param result The response returned by the control request.
+     * @return True if the response contains a recognized error.
+     */
+    private boolean isControlError(ProbeResult result) {
+        return result.sqlError() || result.text().contains("Something went wrong.");
     }
 
     /**

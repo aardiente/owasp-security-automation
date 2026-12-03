@@ -122,6 +122,8 @@ public abstract class BaseDvwaTest extends ProxiedBrowserTest {
 
     /**
      * Enumerates all existing DVWA modes in the established order.
+     *
+     * @return A table containing one row for each DVWA security level.
      */
     @DataProvider(name = "securityModes")
     public Object[][] securityModes() {
