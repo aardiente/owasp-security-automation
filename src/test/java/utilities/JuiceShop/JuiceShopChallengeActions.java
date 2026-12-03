@@ -49,36 +49,50 @@ public final class JuiceShopChallengeActions {
 
     /**
      * Returns the account action domain for this test run.
+     *
+     * @return The helper for account-related tests.
      */
     public AccountActions account() { return account; }
 
     /**
      * Returns the basket action domain for this test run.
+     *
+     * @return The helper for basket-related tests.
      */
     public BasketActions basket() { return basket; }
 
     /**
      * Returns the feedback action domain for this test run.
+     *
+     * @return The helper for feedback-related tests.
      */
     public FeedbackActions feedback() { return feedback; }
 
     /**
      * Returns the resources action domain for this test run.
+     *
+     * @return The helper for resource-related tests.
      */
     public ResourceActions resources() { return resources; }
 
     /**
      * Returns the catalog action domain for this test run.
+     *
+     * @return The helper for catalog-related tests.
      */
     public CatalogActions catalog() { return catalog; }
 
     /**
      * Returns the uploads action domain for this test run.
+     *
+     * @return The helper for upload-related tests.
      */
     public UploadActions uploads() { return uploads; }
 
     /**
      * Returns the browser action domain for this test run.
+     *
+     * @return The helper for browser-related tests.
      */
     public BrowserActions browser() { return browser; }
 

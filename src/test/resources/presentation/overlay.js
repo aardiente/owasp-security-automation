@@ -24,7 +24,7 @@ if (!host) {
  * @param {string} tag the HTML tag name
  * @param {string} className optional CSS classes
  * @param {string} text optional text content
- * @returns {HTMLElement} the computed result
+ * @returns {HTMLElement} The newly created element added to the overlay.
  */
     const make = (parent, tag, className, text = "") => {
         const element = document.createElement(tag);

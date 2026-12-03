@@ -23,6 +23,11 @@ public final class EvidenceNames {
 
     /**
      * Creates a consistent screenshot filename, or leaves timestamp-based naming to the caller.
+     *
+     * @param mode The naming rule to use for the screenshot.
+     * @param method The name of the test method.
+     * @param parameters The values supplied to the test.
+     * @return A PNG filename, or null when time-based naming is requested.
      */
     public static String deterministicName(Mode mode, String method, Object[] parameters) {
         String name = sanitize(method);
@@ -37,6 +42,9 @@ public final class EvidenceNames {
 
     /**
      * Creates a folder for unregistered test packages.
+     *
+     * @param packageName The Java package containing the test.
+     * @return A safe folder name based on the test package.
      */
     public static String defaultFolder(String packageName) {
         String[] parts = packageName.split("\\.");
@@ -47,6 +55,9 @@ public final class EvidenceNames {
 
     /**
      * Returns a short, consistent identifier based on the test inputs.
+     *
+     * @param parameters The values supplied to the test.
+     * @return A 12-character identifier for the supplied test inputs.
      */
     public static String parameterHash(Object[] parameters) {
         try {
@@ -60,6 +71,9 @@ public final class EvidenceNames {
 
     /**
      * Preserves the existing filesystem-safe naming convention.
+     *
+     * @param value The text to make safe for a filename.
+     * @return The input text with unsupported filename characters replaced by underscores.
      */
     public static String sanitize(String value) {
         return value.replaceAll("[^A-Za-z0-9._-]", "_");

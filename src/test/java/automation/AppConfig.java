@@ -139,6 +139,15 @@ public final class AppConfig {
     }
 
     /**
+     * Checks whether visible demonstration effects should run.
+     *
+     * @return true only when slow motion is enabled and the browser is visible
+     */
+    public static boolean isPresentationEnabled() {
+        return !isHeadless() && isSlowMoEnabled();
+    }
+
+    /**
      * Returns the current interaction delay in milliseconds. The live presentation controller can override this value without restarting the suite.
      *
      * @return the pause duration in milliseconds
@@ -268,7 +277,7 @@ public final class AppConfig {
      * Keeps the current result visible for the configured time when slow-motion mode is enabled. Skips the pause when the delay is zero and handles interruptions without losing their status.
      */
     public static void pauseForResults() {
-        if (!isSlowMoEnabled()) return;
+        if (!isPresentationEnabled()) return;
 
         int delay = showResultsMs();
         if (delay == 0) return;
@@ -283,41 +292,57 @@ public final class AppConfig {
 
     /**
      * Returns the configured output path for the final Juice Shop challenge catalog.
+     *
+     * @return The path where the challenge catalog will be saved.
      */
     public static Path juiceShopChallengesOutput() { return Path.of(getProperty("juiceshop.challenges.output")); }
 
     /**
      * Returns the configured local DVWA lab username.
+     *
+     * @return The configured username for the local practice application.
      */
     public static String dvwaUsername() { return getProperty("dvwa.username"); }
 
     /**
      * Returns the configured local DVWA lab password.
+     *
+     * @return The configured password for the local practice application.
      */
     public static String dvwaPassword() { return getProperty("dvwa.password"); }
 
     /**
      * Returns the configured Juice Shop Docker image.
+     *
+     * @return The Docker image name used to start Juice Shop.
      */
     public static String juiceShopImage() { return getProperty("juiceshop.image"); }
 
     /**
      * Returns the configured Juice Shop internal service port.
+     *
+     * @return The port used by Juice Shop inside its container.
      */
     public static int juiceShopPort() { return getInt("juiceshop.port", 1); }
 
     /**
      * Returns the configured DVWA Docker image.
+     *
+     * @return The Docker image name used to start DVWA.
      */
     public static String dvwaImage() { return getProperty("dvwa.image"); }
 
     /**
      * Returns the configured DVWA internal service port.
+     *
+     * @return The port used by DVWA inside its container.
      */
     public static int dvwaPort() { return getInt("dvwa.port", 1); }
 
     /**
      * Returns the default data directory for external spreadsheet overrides.
+     *
+     * @return The folder used for external test spreadsheets.
      */
     public static Path testDataDirectory() { return Path.of(getProperty("test.data.directory")); }
 
@@ -335,41 +360,57 @@ public final class AppConfig {
 
     /**
      * Returns the configured base wait duration for Juice Shop pages, in seconds.
+     *
+     * @return The page wait time in seconds.
      */
     public static int juiceShopPageWaitSeconds() { return getInt("juiceshop.page.waitSeconds", 1); }
 
     /**
      * Returns the configured base wait duration for DVWA pages, in seconds.
+     *
+     * @return The page wait time in seconds.
      */
     public static int dvwaPageWaitSeconds() { return getInt("dvwa.page.waitSeconds", 1); }
 
     /**
      * Returns the configured default ZAP report filename.
+     *
+     * @return The default report filename.
      */
     public static String zapDefaultReportName() { return getProperty("zap.default.reportName"); }
 
     /**
      * Returns the output directory for ZAP HTML reports.
+     *
+     * @return The folder where ZAP HTML reports are saved.
      */
     public static Path zapHtmlReportDirectory() { return Path.of(getProperty("zap.htmlReportDirectory")); }
 
     /**
      * Returns the connection timeout used by the existing Juice Shop API client.
+     *
+     * @return The connection timeout in seconds.
      */
     public static int juiceShopApiConnectSeconds() { return getInt("juiceshop.api.connectSeconds", 1); }
 
     /**
      * Returns the timeout for existing Juice Shop JSON requests.
+     *
+     * @return The JSON request timeout in seconds.
      */
     public static int juiceShopApiRequestSeconds() { return getInt("juiceshop.api.requestSeconds", 1); }
 
     /**
      * Returns the timeout for existing Juice Shop multipart requests.
+     *
+     * @return The file upload request timeout in seconds.
      */
     public static int juiceShopApiUploadSeconds() { return getInt("juiceshop.api.uploadSeconds", 1); }
 
     /**
      * Returns the user-agent value shared by existing Juice Shop requests.
+     *
+     * @return The configured user-agent string.
      */
     public static String juiceShopApiUserAgent() { return getProperty("juiceshop.api.userAgent"); }
 }

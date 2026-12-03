@@ -30,14 +30,20 @@ final class TestExecutions {
     record Execution(String suite, String test, Status status, ITestResult result) {
         /**
          * Returns the qualified test class name.
+         *
+         * @return The full name of the test class, including its package.
          */
         String className() { return result.getTestClass().getName(); }
         /**
          * Returns the TestNG method name.
+         *
+         * @return The name of the executed test method.
          */
         String method() { return result.getMethod().getMethodName(); }
         /**
          * Returns the non-negative elapsed time in milliseconds.
+         *
+         * @return The elapsed test time in milliseconds, never less than zero.
          */
         long durationMs() { return Math.max(0, result.getEndMillis() - result.getStartMillis()); }
         /**
@@ -57,13 +63,31 @@ final class TestExecutions {
             };
         }
         /**
+         * Identifies whether a failed test reached an assertion or stopped
+         * with an execution error. Neither classification alone proves a finding.
+         *
+         * @return the failure category, or an empty string for other results
+         */
+        String failureKind() {
+            if (status != Status.FAILED) return "";
+            Throwable error = result.getThrowable();
+            if (error == null) return "UNCLASSIFIED";
+            return error instanceof AssertionError ? "ASSERTION" : "EXECUTION_ERROR";
+        }
+
+        /**
          * Returns the failure summary, or an empty string.
+         *
+         * @return The failure description, or an empty string if there was no error.
          */
         String error() { return result.getThrowable() == null ? "" : result.getThrowable().toString(); }
     }
 
     /**
      * Collects completed tests from the passed, failed and skipped result lists.
+     *
+     * @param suites The TestNG suites containing completed test results.
+     * @return An unmodifiable list of passed, failed and skipped test executions.
      */
     static List<Execution> from(List<ISuite> suites) {
         List<Execution> executions = new ArrayList<>();
@@ -83,6 +107,12 @@ final class TestExecutions {
 
     /**
      * Adds executions sharing the same suite, test and status.
+     *
+     * @param executions The list receiving the new execution records.
+     * @param suite The name of the test suite.
+     * @param test The name of the test group.
+     * @param status The shared pass, fail or skip status.
+     * @param results The TestNG results to add.
      */
     private static void add(List<Execution> executions, String suite, String test,
                             Status status, Collection<ITestResult> results) {

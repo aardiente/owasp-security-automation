@@ -8,6 +8,8 @@ record ReportingTarget(String id, String title, String packagePrefix, String sit
                        String activeZapFile, String activeScanFile) {
     /**
      * Returns the configured screenshot folder name.
+     *
+     * @return The folder name used for the target’s screenshots.
      */
     String screenshotFolder() { return evidencePolicy.folder(); }
 }

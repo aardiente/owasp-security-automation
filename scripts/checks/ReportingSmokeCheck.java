@@ -12,6 +12,9 @@ import java.util.List;
 public final class ReportingSmokeCheck {
     /**
      * Runs the dependency-free regression checks.
+     *
+     * @param args Command-line arguments; these checks do not use them.
+     * @throws IOException If the reporting settings or temporary files cannot be read or written.
      */
     public static void main(String[] args) throws IOException {
         ReportingConfiguration config = ReportingConfiguration.load();
@@ -53,6 +56,8 @@ public final class ReportingSmokeCheck {
 
     /**
      * Verifies that loading the current invalid configuration fails.
+     *
+     * @throws IOException Declared for I/O errors; the expected configuration error is handled within this method.
      */
     private static void expectInvalid() throws IOException {
         try {
@@ -64,7 +69,10 @@ public final class ReportingSmokeCheck {
     }
 
     /**
-     * Throws an result check error if a regression check fails.
+     * Checks that a regression test succeeded and reports its name if it failed.
+     *
+     * @param condition Whether the check succeeded.
+     * @param name The name of the check shown if it fails.
      */
     private static void check(boolean condition, String name) {
         if (!condition) throw new AssertionError(name);

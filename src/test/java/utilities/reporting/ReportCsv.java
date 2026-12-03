@@ -14,6 +14,9 @@ final class ReportCsv {
 
     /**
      * Quotes one value; standardizes line breaks to preserve one physical row per result.
+     *
+     * @param value The text to write as one CSV field.
+     * @return A CSV-safe quoted field; null becomes an empty quoted field.
      */
     static String quote(String value) {
         if (value == null) return "\"\"";
@@ -23,6 +26,9 @@ final class ReportCsv {
 
     /**
      * Parses quoted fields, escaped quotes, and CRLF or LF record separators.
+     *
+     * @param content The full CSV text to read.
+     * @return A list of rows, each containing a list of field values.
      */
     static List<List<String>> parse(String content) {
         List<List<String>> rows = new ArrayList<>();
