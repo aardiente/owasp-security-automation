@@ -253,7 +253,7 @@ The project is actively being expanded beyond basic browser automation toward a 
 - [x] Complete coverage of feasible OWASP Juice Shop challenges
 - [x] Expand DVWA testing across all supported vulnerability pages
 - [x] Improve security-level-specific test cases and payload coverage
-- [ ] Expand API security testing
+- [x] Expand API security testing
 - [x] Improve automation reliability and regression coverage
 
 ### Phase 3 — Security Scanning and Reporting
@@ -274,7 +274,7 @@ The project is actively being expanded beyond basic browser automation toward a 
 
 ### Phase 4 — Advanced Vulnerability Validation
 
-- [ ] Validate ZAP findings against actual application behavior
+- [x] Validate ZAP findings against actual application behavior
 - [x] Implement evidence-based finding prioritization
 - [x] Improve the handling and documentation of suppressed findings
 - [x] Improve report accuracy and reduce unnecessary findings
